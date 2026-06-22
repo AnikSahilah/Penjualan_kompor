@@ -1,0 +1,20 @@
+CREATE TABLE penggajian (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    employee_id BIGINT UNSIGNED NOT NULL,
+    branch_id BIGINT UNSIGNED NOT NULL,
+    period_month TINYINT UNSIGNED NOT NULL,
+    period_year SMALLINT UNSIGNED NOT NULL,
+    base_salary DECIMAL(15,2) NOT NULL DEFAULT 0,
+    bonus DECIMAL(15,2) DEFAULT 0,
+    deductions DECIMAL(15,2) DEFAULT 0,
+    net_salary DECIMAL(15,2) GENERATED ALWAYS AS (base_salary + bonus - deductions) STORED,
+    status ENUM('draft','approved','paid') DEFAULT 'draft',
+    approved_by BIGINT UNSIGNED NULL,
+    paid_at TIMESTAMP NULL,
+    notes TEXT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (employee_id) REFERENCES employees(id),
+    FOREIGN KEY (branch_id) REFERENCES branches(id),
+    FOREIGN KEY (approved_by) REFERENCES users(id) ON DELETE SET NULL
+);
