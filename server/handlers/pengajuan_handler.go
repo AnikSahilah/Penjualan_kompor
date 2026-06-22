@@ -27,6 +27,7 @@ func (h *PengajuanHandler) List(w http.ResponseWriter, r *http.Request) {
 		       p.submitted_by, p.type, p.title, COALESCE(p.description,''),
 		       p.amount, p.status,
 		       COALESCE(p.approved_by_wilayah,0), COALESCE(p.approved_by_pusat,0),
+		       COALESCE(p.approved_by_owner,0),
 		       COALESCE(p.notes,''), p.created_at, p.updated_at
 		FROM pengajuan p WHERE 1=1`
 	var args []interface{}
@@ -57,7 +58,7 @@ func (h *PengajuanHandler) List(w http.ResponseWriter, r *http.Request) {
 		rows.Scan(&p.ID, &p.BranchID, &p.RegionID,
 			&p.SubmittedBy, &p.Type, &p.Title, &p.Description,
 			&p.Amount, &p.Status,
-			&p.ApprovedByWilayah, &p.ApprovedByPusat,
+			&p.ApprovedByWilayah, &p.ApprovedByPusat, &p.ApprovedByOwner,
 			&p.Notes, &p.CreatedAt, &p.UpdatedAt)
 		list = append(list, p)
 	}
@@ -76,12 +77,13 @@ func (h *PengajuanHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 		       p.submitted_by, p.type, p.title, COALESCE(p.description,''),
 		       p.amount, p.status,
 		       COALESCE(p.approved_by_wilayah,0), COALESCE(p.approved_by_pusat,0),
+		       COALESCE(p.approved_by_owner,0),
 		       COALESCE(p.notes,''), p.created_at, p.updated_at
 		FROM pengajuan p WHERE p.id=?`, id,
 	).Scan(&p.ID, &p.BranchID, &p.RegionID,
 		&p.SubmittedBy, &p.Type, &p.Title, &p.Description,
 		&p.Amount, &p.Status,
-		&p.ApprovedByWilayah, &p.ApprovedByPusat,
+		&p.ApprovedByWilayah, &p.ApprovedByPusat, &p.ApprovedByOwner,
 		&p.Notes, &p.CreatedAt, &p.UpdatedAt)
 
 	if err == sql.ErrNoRows {
@@ -171,6 +173,31 @@ func (h *PengajuanHandler) ApprovePusat(w http.ResponseWriter, r *http.Request) 
 	utils.Success(w, nil, "Approved by pusat")
 }
 
+func (h *PengajuanHandler) ApproveOwner(w http.ResponseWriter, r *http.Request) {
+	id, _ := strconv.ParseUint(r.PathValue("id"), 10, 64)
+
+	var status string
+	h.DB.QueryRow("SELECT status FROM pengajuan WHERE id=?", id).Scan(&status)
+	if status == "" {
+		utils.NotFound(w, "Pengajuan not found")
+		return
+	}
+	if status != "approved_pusat" {
+		utils.BadRequest(w, "Must be approved by pusat first")
+		return
+	}
+
+	claims := r.Context().Value("userClaims").(map[string]interface{})
+	userID := claims["user_id"].(uint)
+
+	_, err := h.DB.Exec("UPDATE pengajuan SET status='approved', approved_by_owner=? WHERE id=?", userID, id)
+	if err != nil {
+		utils.InternalError(w, "Failed to approve")
+		return
+	}
+	utils.Success(w, nil, "Approved by owner")
+}
+
 func (h *PengajuanHandler) Reject(w http.ResponseWriter, r *http.Request) {
 	id, _ := strconv.ParseUint(r.PathValue("id"), 10, 64)
 
@@ -180,7 +207,7 @@ func (h *PengajuanHandler) Reject(w http.ResponseWriter, r *http.Request) {
 		utils.NotFound(w, "Pengajuan not found")
 		return
 	}
-	if status == "approved_pusat" || status == "rejected" {
+	if status == "approved" || status == "rejected" {
 		utils.BadRequest(w, "Cannot reject: already "+status)
 		return
 	}

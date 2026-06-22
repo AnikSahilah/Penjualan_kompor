@@ -64,12 +64,18 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	h.DB.Exec("UPDATE users SET last_login = NOW() WHERE id = ?", user.ID)
 
 	// Generate JWT
+	var regionID, branchID uint
+	if user.RegionID != nil { regionID = *user.RegionID }
+	if user.BranchID != nil { branchID = *user.BranchID }
+
 	claims := jwt.MapClaims{
-		"user_id":  user.ID,
-		"username": user.Username,
-		"role_id":  user.RoleID,
+		"user_id":   user.ID,
+		"username":  user.Username,
+		"role_id":   user.RoleID,
 		"full_name": user.FullName,
-		"exp":      time.Now().Add(24 * time.Hour).Unix(),
+		"region_id": regionID,
+		"branch_id": branchID,
+		"exp":       time.Now().Add(24 * time.Hour).Unix(),
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)

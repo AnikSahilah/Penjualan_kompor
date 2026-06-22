@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 
+	"penjualan_kompor/server/middleware"
 	"penjualan_kompor/server/models"
 	"penjualan_kompor/server/utils"
 )
@@ -21,9 +22,24 @@ func NewKasHandler(db *sql.DB) *KasHandler {
 // ---------- KAS ACCOUNTS ----------
 
 func (h *KasHandler) ListKas(w http.ResponseWriter, r *http.Request) {
-	rows, err := h.DB.Query(`
-		SELECT id, level, name, COALESCE(region_id,0), COALESCE(branch_id,0), balance, created_at, updated_at
-		FROM kas ORDER BY id`)
+	claims := middleware.GetClaims(r)
+	roleID := claims["role_id"].(uint)
+	userRegionID, _ := claims["region_id"].(uint)
+	userBranchID, _ := claims["branch_id"].(uint)
+
+	query := `SELECT id, level, name, COALESCE(region_id,0), COALESCE(branch_id,0), balance, created_at, updated_at FROM kas WHERE 1=1`
+	var args []interface{}
+
+	if roleID == 3 { // admin wilayah
+		query += " AND ((level='wilayah' AND region_id=?) OR (level='cabang' AND branch_id IN (SELECT id FROM branches WHERE region_id=?)))"
+		args = append(args, userRegionID, userRegionID)
+	} else if roleID >= 4 { // head_admin / admin_coll
+		query += " AND level='cabang' AND branch_id=?"
+		args = append(args, userBranchID)
+	}
+	query += " ORDER BY id"
+
+	rows, err := h.DB.Query(query, args...)
 	if err != nil {
 		utils.InternalError(w, "Failed to fetch kas accounts")
 		return

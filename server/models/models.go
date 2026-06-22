@@ -116,6 +116,7 @@ type Pengajuan struct {
 	Status           string    `json:"status"`
 	ApprovedByWilayah *uint    `json:"approved_by_wilayah,omitempty"`
 	ApprovedByPusat  *uint     `json:"approved_by_pusat,omitempty"`
+	ApprovedByOwner  *uint     `json:"approved_by_owner,omitempty"`
 	Notes            *string   `json:"notes,omitempty"`
 	CreatedAt        time.Time `json:"created_at"`
 	UpdatedAt        time.Time `json:"updated_at"`
