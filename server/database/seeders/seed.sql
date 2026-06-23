@@ -6,7 +6,8 @@ INSERT INTO roles (name, description) VALUES
 ('admin_pusat', 'Admin KPO Pusat'),
 ('admin_wilayah', 'Admin KPO Wilayah'),
 ('head_admin', 'Head Admin Cabang'),
-('admin_coll', 'Admin Collection Cabang');
+('admin_coll', 'Admin Collection Cabang'),
+('admin_user', 'Admin khusus kelola user');
 
 -- ==========================================
 -- SEEDER: Employee Positions
@@ -46,7 +47,8 @@ INSERT INTO users (username, password, full_name, role_id, region_id, branch_id)
 ('pusat1', '$2a$10$DRV2PXgvUa9Vm/5RbjIuaOu3UQyU6VcanO3IAxoQRGoCSwM/TgeN.', 'Admin Pusat 1', 2, NULL, NULL),
 ('wilayah_jtm', '$2a$10$DRV2PXgvUa9Vm/5RbjIuaOu3UQyU6VcanO3IAxoQRGoCSwM/TgeN.', 'Admin Wilayah Jatim', 3, 1, NULL),
 ('head_sby_pst', '$2a$10$DRV2PXgvUa9Vm/5RbjIuaOu3UQyU6VcanO3IAxoQRGoCSwM/TgeN.', 'Head Admin SBY Pusat', 4, NULL, 1),
-('coll_sby_pst', '$2a$10$DRV2PXgvUa9Vm/5RbjIuaOu3UQyU6VcanO3IAxoQRGoCSwM/TgeN.', 'Admin Coll SBY Pusat', 5, NULL, 1);
+('coll_sby_pst', '$2a$10$DRV2PXgvUa9Vm/5RbjIuaOu3UQyU6VcanO3IAxoQRGoCSwM/TgeN.', 'Admin Coll SBY Pusat', 5, NULL, 1),
+('admin_user', '$2a$10$DRV2PXgvUa9Vm/5RbjIuaOu3UQyU6VcanO3IAxoQRGoCSwM/TgeN.', 'Admin User', 6, NULL, NULL);
 
 -- ==========================================
 -- SEEDER: Kas Accounts

@@ -68,7 +68,7 @@ func Role(allowedRoles ...string) func(http.Handler) http.Handler {
 			}
 
 			roleID := claims["role_id"].(uint)
-			roleMap := map[uint]string{1: "owner", 2: "admin_pusat", 3: "admin_wilayah", 4: "head_admin", 5: "admin_coll"}
+			roleMap := map[uint]string{1: "owner", 2: "admin_pusat", 3: "admin_wilayah", 4: "head_admin", 5: "admin_coll", 6: "admin_user"}
 			userRole := roleMap[roleID]
 
 			for _, allowed := range allowedRoles {

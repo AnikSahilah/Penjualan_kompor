@@ -45,12 +45,12 @@ func Setup(mux *http.ServeMux, db *sql.DB, cfg *config.Config) {
 	// Auth
 	mux.Handle("GET /api/auth/me", authMw(http.HandlerFunc(authH.Me)))
 
-	// ── USERS ──
-	mux.Handle("GET /api/users", authMw(http.HandlerFunc(userH.List)))
-	mux.Handle("GET /api/users/{id}", authMw(http.HandlerFunc(userH.GetByID)))
-	mux.HandleFunc("POST /api/users", post(pusatOnly, userH.Create))
-	mux.HandleFunc("PUT /api/users/{id}", put(pusatOnly, userH.Update))
-	mux.HandleFunc("DELETE /api/users/{id}", del(pusatOnly, userH.Delete))
+	// ── USERS (Owner & Admin User) ──
+	mux.HandleFunc("GET /api/users", post([]string{"owner", "admin_user", "admin_pusat"}, userH.List))
+	mux.HandleFunc("GET /api/users/{id}", post([]string{"owner", "admin_user", "admin_pusat"}, userH.GetByID))
+	mux.HandleFunc("POST /api/users", post([]string{"owner", "admin_user"}, userH.Create))
+	mux.HandleFunc("PUT /api/users/{id}", put([]string{"owner", "admin_user"}, userH.Update))
+	mux.HandleFunc("DELETE /api/users/{id}", del([]string{"owner", "admin_user"}, userH.Delete))
 
 	// ── EMPLOYEES ──
 	mux.Handle("GET /api/employee-positions", authMw(http.HandlerFunc(empH.ListPositions)))
